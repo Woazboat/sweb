@@ -87,6 +87,7 @@ void ArchMulticore::reservePages(Allocator& allocator)
     // Physical pages 0 + 1 are used for AP startup code
     // Technically we could free them after starting all other CPUs, but a lot
     // of the rest of SWEB treats PPN == 0 as invalid (even though it's technically a usable page).
+    // Addresses 0x0 - 0x500 are used in real mode for the interrupt vector table and the BIOS data area
     // Therefore we cannot actually free them without causing problems elsewhere.
     // PPN 0 was previously used for the kernel heap and was never returned from allocPPN().
     size_t ap_boot_code_range = allocator.alloc(PAGE_SIZE*2, PAGE_SIZE);

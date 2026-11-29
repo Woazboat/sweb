@@ -123,9 +123,10 @@ void ArchMulticore::prepareAPStartup(size_t entry_addr)
   debug(A_MULTICORE, "Ident mapping for entry addr %x: %x\n", entry_addr, paddr0);
   auto m = ArchMemory::kernelArchMemory().resolveMapping(paddr0/PAGE_SIZE);
 
-  assert(m.page && "Page for application processor entry not mapped in kernel"); // TODO: Map if not present
+  assert(m.page_size && "Page for application processor entry not mapped in kernel"); // TODO: Map if not present
   debug(A_MULTICORE, "PPN: %x\n", m.page_ppn);
   assert((m.page_ppn == entry_addr/PAGE_SIZE) && "PPN in ident mapping doesn't match expected ppn for AP entry");
+  assert(((m.page_ppn <= entry_addr/PAGE_SIZE) && ((m.page_ppn + m.page_size/PAGE_SIZE) > entry_addr/PAGE_SIZE)) && "Ident entry mapping for AP startup page is not mapped to expected physical address");
 
   size_t ap_gdt32_offset = (size_t)&ap_gdt32 - (size_t)&apstartup_text_begin;
   size_t ap_gdt32_load_addr = (size_t)&apstartup_text_load_begin + ap_gdt32_offset;

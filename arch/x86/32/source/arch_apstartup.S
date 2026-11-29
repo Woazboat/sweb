@@ -50,6 +50,7 @@
 .global apstartup
 apstartup:
     cli
+    cld
 
     movw %cs, %ax
     movw %ax, %ds
