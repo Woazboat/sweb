@@ -284,6 +284,11 @@ bool Apic::ack(irqnum_t irq)
     assert(info && "No irq info found");
     assert(!info->mapped_by.empty() || info->handler);
 
+    if ((irq != InterruptVector::YIELD) && (irq != InterruptVector::SYSCALL))
+    {
+        sendEOI(irq);
+    }
+
     return false;
 }
 
@@ -562,7 +567,7 @@ bool Apic::ApicTimer::ack(irqnum_t irq)
     debugAdvanced(APIC, "[Cpu %u] %s ack IRQ %zu\n", apic_->apicId(), name().c_str(), irq);
     assert(irq == 0);
     --pending_EOIs;
-    apic_->sendEOI(InterruptVector::APIC_TIMER);
+    // apic_->sendEOI(InterruptVector::APIC_TIMER);
     return true;
 }
 

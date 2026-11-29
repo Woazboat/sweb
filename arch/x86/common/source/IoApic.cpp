@@ -343,7 +343,7 @@ bool IoApic::ack(irqnum_t irq)
 {
     debugAdvanced(APIC, "IoApic, ack global system interrupt %zu\n", irq);
     --pending_EOIs;
-    cpu_lapic->sendEOI(gSysIntToVector(irq));
+    // cpu_lapic->sendEOI(gSysIntToVector(irq));
     return true;
 }
 
