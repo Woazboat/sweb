@@ -221,6 +221,28 @@ bool Apic::checkIRR(uint8_t irqnum)
     return irr & (1 << bit_offset);
 }
 
+void Apic::printISR()
+{
+    for(size_t i = 0; i < 256; ++i)
+    {
+        if(checkISR(i))
+        {
+            debug(APIC, "CPU %zx, interrupt %zu being serviced\n", SMP::currentCpuId(), i);
+        }
+    }
+}
+
+void Apic::printIRR()
+{
+    for(size_t i = 0; i < 256; ++i)
+    {
+        if(checkIRR(i))
+        {
+            debug(APIC, "CPU %zx, interrupt %zu pending\n", SMP::currentCpuId(), i);
+        }
+    }
+}
+
 void Apic::sendEOI(size_t num)
 {
     assert(SMP::currentCpuId() == apicId());
@@ -228,20 +250,8 @@ void Apic::sendEOI(size_t num)
     if(APIC & OUTPUT_ADVANCED)
     {
         debug(APIC, "CPU %zu, Sending EOI for %zu\n", SMP::currentCpuId(), num);
-        for(size_t i = 0; i < 256; ++i)
-        {
-            if(checkISR(i))
-            {
-                debug(APIC, "CPU %zx, interrupt %zu being serviced\n", SMP::currentCpuId(), i);
-            }
-        }
-        for(size_t i = 0; i < 256; ++i)
-        {
-            if(checkIRR(i))
-            {
-                debug(APIC, "CPU %zx, interrupt %zu pending\n", SMP::currentCpuId(), i);
-            }
-        }
+        printISR();
+        printIRR();
     }
 
     assert(!ArchInterrupts::testIFSet() && "Attempted to send end of interrupt command while interrupts are enabled");

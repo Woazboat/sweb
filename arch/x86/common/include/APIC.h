@@ -409,6 +409,9 @@ public:
     bool checkIRR(uint8_t num);
     bool checkISR(uint8_t num);
 
+    void printISR();
+    void printIRR();
+
     struct ApicTimer : public InterruptController, public IrqDomain, public Device
     {
         explicit ApicTimer(Apic& apic);
