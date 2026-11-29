@@ -49,7 +49,18 @@ void ArchMemory::flushLocalTranslationCaches(size_t addr)
 
 void ArchMemory::flushAllTranslationCaches(size_t addr)
 {
-    flushLocalTranslationCaches(addr);
+    debug(A_MEMORY, "CPU %zx requesting translation cache flush flushing on other CPUs\n", SMP::currentCpuId());
+    size_t current_cpu_id = 0;
+    {
+        // Temporarily disable preemption to ensure the cpu id read and TLB flush happen on the same processor
+        WithInterrupts di{false};
+        flushLocalTranslationCaches(addr);
+        current_cpu_id = SMP::currentCpuId();
+    }
 
-    SMP::callOnOtherCpus([addr]{ flushLocalTranslationCaches(addr); });
+    // We don't care if the thread is moved to a different processor at this point if
+    // this is called with interrupts enabled, we just want the IPI to be delivered
+    // to the processors which have not yet performed the TLB flush (which could result in a self-IPI)
+
+    SMP::callOnOtherCpus(current_cpu_id, [addr]{ flushLocalTranslationCaches(addr); });
 }

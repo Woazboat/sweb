@@ -30,7 +30,7 @@ public:
      * Call a function on all other CPUs
      * Functions run in an interrupt handler and therefore need to be fast and not use any locks
      */
-    static void callOnOtherCpus(const RemoteFunctionCallMessage::function_t& func);
+    static void callOnOtherCpus(size_t originating_cpu_id, const RemoteFunctionCallMessage::function_t& func);
 
 
     static void initialize();
